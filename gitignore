@@ -1,3 +1,16 @@
+# Python
 __pycache__/
+*.pyc
+
+# Database
 *.db
+
+# Environment
 .env
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
