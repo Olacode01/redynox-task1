@@ -18,17 +18,38 @@ def get_db_connection():
 
 
 def init_db():
-    """Create the tasks table if it doesn't already exist."""
+    """Create the users and tasks tables if they don't exist."""
     conn = get_db_connection()
+
+    # Users table
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            name       TEXT    NOT NULL,
+            email      TEXT    NOT NULL UNIQUE,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # Tasks table — now with a user_id foreign key
     conn.execute("""
         CREATE TABLE IF NOT EXISTS tasks (
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
             title       TEXT    NOT NULL,
             description TEXT    DEFAULT '',
             status      TEXT    DEFAULT 'pending',
-            created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+            user_id     INTEGER NOT NULL,
+            created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         )
     """)
+
     conn.commit()
     conn.close()
-    print("✅ Database ready.")
+    print("✅ Database ready (users + tasks).")
+
+def get_db_connection():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")   # enforce FK constraints
+    return conn
